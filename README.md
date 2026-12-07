@@ -66,7 +66,17 @@ A draft passes only if **all 5 checks** pass.
 | On brand: judge score 4 or more out of 5                                          | Gemini judge | 17/30           |
 | **All 5 checks passed**                                                           |              | **15/30 (50%)** |
 
-Per-draft results: `eval/check-drafts.png`
+**Summary node output:**
+
+![Eval summary](eval/Summary.png)
+
+**Per-draft results (Check Drafts node):**
+
+![Check Drafts part 1](eval/eval-1.png)
+![Check Drafts part 2](eval/eval-2.png)
+![Check Drafts part 3](eval/eval-3.png)
+![Check Drafts part 4](eval/eval-4.png)
+![Check Drafts part 5](eval/eval-5.png)
 
 **What failed and why:** almost all failures are in the on-brand check. The judge marked
 down drafts that:
@@ -117,5 +127,6 @@ README.md
 prompts/voice.md
 workflows/nutriva-social-agent.json
 workflows/nutriva-eval.json
-eval/check-drafts.png
+eval/Summary.png
+eval/eval-1.png ... eval/eval-5.png
 ```
