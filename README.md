@@ -78,6 +78,10 @@ A draft passes only if **all 5 checks** pass.
 ![Check Drafts part 4](eval/eval-4.png)
 ![Check Drafts part 5](eval/eval-5.png)
 
+> These numbers are from the run before "delve" and "synergy" were added to the Never list.
+> None of the 30 drafts used those words, so the result would be the same.
+> Each run gives slightly different drafts, so a re-run will not match exactly.
+
 **What failed and why:** almost all failures are in the on-brand check. The judge marked
 down drafts that:
 
