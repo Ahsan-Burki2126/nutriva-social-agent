@@ -1,0 +1,825 @@
+{
+  "name": "Nutriva Social Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -32
+      ],
+      "id": "c7ce4561-84f1-40f9-a4b3-906cca9d47bb",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        160
+      ],
+      "id": "1a8a39a7-e43e-4ab9-a014-243d20b58a29",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1zRRP4Jq0Eyf6MxB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"linkedin\": {\n      \"type\": \"string\",\n      \"description\": \"A professional LinkedIn post, a few short paragraphs\"\n    },\n    \"x\": {\n      \"type\": \"string\",\n      \"description\": \"A post for X, under 280 characters\"\n    },\n    \"instagram\": {\n      \"type\": \"string\",\n      \"description\": \"An Instagram caption including hashtags\"\n    }\n  },\n  \"required\": [\"linkedin\", \"x\", \"instagram\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        176
+      ],
+      "id": "64180099-b78b-4ee6-b90e-3c023a71272d",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "92b51dec-2cb0-4155-97de-fa521b430f0d",
+              "leftValue": "={{ $json.output.x.length }}",
+              "rightValue": 280,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1056,
+        -32
+      ],
+      "id": "7d56983f-9ec7-41ac-b43e-16dd027bfdfd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e030c24e-73ac-4a61-843d-969a5fbac363",
+              "name": "retryCount",
+              "value": "={{ $json.retryCount ? $json.retryCount + 1 : 1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1280,
+        -176
+      ],
+      "id": "86b494bc-6cfc-44e9-a068-2f463149d403",
+      "name": "Increment Retry Count"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d33ff1ed-5be6-4024-9d63-9fe38ae1cfaa",
+              "leftValue": "={{ $json.retryCount }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1488,
+        -176
+      ],
+      "id": "50e616bd-628c-4bc5-9aaf-d3796af0439e",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "errorMessage": "X draft still exceeds 280 characters after 3 retries."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        -272
+      ],
+      "id": "f7da6be1-1be3-4b54-bad7-1d2ecb33a8ca",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=The following X post is too long. Rewrite it to be strictly under 280 characters, keeping the same meaning and tone.\n\nOriginal: {{ $json.output.x }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1936,
+        -80
+      ],
+      "id": "a73c6221-56fb-4818-b431-106e0f1f781a",
+      "name": "Basic LLM Chain1",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1936,
+        112
+      ],
+      "id": "86c385b3-1c9e-4ef4-959c-74d118e2b396",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1zRRP4Jq0Eyf6MxB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"x\": \"short version of the post here\" }"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2096,
+        96
+      ],
+      "id": "db3a07f7-f89b-4b2a-957d-69e481865a15",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b5953f6-6c90-4e83-b6d7-ebab2d728a34",
+              "name": "retryCount",
+              "value": "={{ $('Increment Retry Count').item.json.retryCount }}",
+              "type": "number"
+            },
+            {
+              "id": "fa281e5a-84a7-4038-8749-a11eeea87df8",
+              "name": "output",
+              "value": "={{ { linkedin: $('Write Drafts').item.json.output.linkedin, instagram: $('Write Drafts').item.json.output.instagram, x: $json.output.x } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2992,
+        416
+      ],
+      "id": "299c447a-1785-43cd-9d2f-d0087e663f87",
+      "name": "Rebuild Full Draft"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a100751b-f4a3-41f5-9bd5-01ee780d4be7",
+              "name": "idea",
+              "value": "Nutriva protein bars are now at B-Fest 2027. Come try one.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        256,
+        -32
+      ],
+      "id": "20f18e0c-ca8c-4b75-afad-d783dedf4356",
+      "name": "Idea"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the social media writer for {{ $json.voice.brand }} ({{ $json.voice.handle }}).\nAbout: {{ $json.voice.what }}\nAudience: {{ $json.voice.audience }}\nSounds like: {{ $json.voice.sounds_like }}\n\nAlways:\n{{ $json.voice.always.join('\\n') }}\n\nNever:\n{{ $json.voice.never_rules.join('\\n') }}\nNever use these words: {{ $json.voice.never_words.join(', ') }}\n\nStyle examples (real lines from the brand):\n{{ $json.voice.example_posts.join('\\n') }}\nTaglines you may use: {{ $json.voice.taglines.join(' | ') }}\n\nIdea: {{ $json.idea }}\n\nWrite three posts about this idea:\n- LinkedIn: {{ $json.voice.limits.linkedin.min }}-{{ $json.voice.limits.linkedin.max }} characters, at most {{ $json.voice.limits.linkedin.hashtags_max }} hashtags.\n- X: {{ $json.voice.limits.x.min }}-{{ $json.voice.limits.x.max }} characters, strictly under 280, at most {{ $json.voice.limits.x.hashtags_max }} hashtags.\n- Instagram: {{ $json.voice.limits.instagram.min }}-{{ $json.voice.limits.instagram.max }} characters, {{ $json.voice.limits.instagram.hashtags_min }}-{{ $json.voice.limits.instagram.hashtags_max }} hashtags.\nHashtags go only at the very end. The last sentence before the hashtags must be a question or a clear call to action.\n\nReturn each post as a separate field as instructed by the output schema.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        704,
+        -32
+      ],
+      "id": "4aa8ebb0-dde2-4287-9bbf-feca084c788d",
+      "name": "Write Drafts",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write one image prompt for a social media picture that matches these posts.\nWrite it as one paragraph with five parts:\n- Subject: one unbranded protein bar, shown in a scene that fits the posts\n- Style: bright, realistic product photo\n- Composition: square frame, bar in the centre, clean background\n- Brand colours: {{ $('Brand Voice Card').item.json.voice.image_colours }}\n- Mood: warm, cheerful, inviting\nEnd the prompt with: No text, letters or logos in the image.\nReturn only the prompt, nothing else.\n- Do not show any other food or ingredients, only the bar.\n\nPosts:\nLinkedIn: {{ $json.output.linkedin }}\nInstagram: {{ $json.output.instagram }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1440,
+        48
+      ],
+      "id": "d952e76e-a5ea-4b55-9b81-6eec4a73bf19",
+      "name": "Image Prompt",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        304
+      ],
+      "id": "480d8f49-de9e-4893-beb7-6b7af402b0ea",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1zRRP4Jq0Eyf6MxB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# n8n Code node: \"Brand Voice Card\"  (Language: Python, mode: Run Once for All Items)\n# The brand's voice as data. Edit this node to change the voice without touching the rest of the workflow.\n# Human-readable copy: prompts/voice.md\n\nvoice = {\n    \"brand\": \"Nutriva\",\n    \"handle\": \"@nutriva_bfest2027\",\n    \"what\": \"Protein bars from a student team, launched as a B-Fest 2027 innovation. Healthy snacking made delicious.\",\n    \"taglines\": [\"Power in every Bite\", \"A little bar, a lot of goodness!\", \"Healthy snacking made delicious\"],\n    \"audience\": (\n        \"University students, young professionals and gym-goers in Pakistan who want a tasty, filling snack \"\n        \"between classes, work, workouts and long commutes.\"\n    ),\n    \"sounds_like\": \"A cheerful friend who knows good food. Warm, upbeat, plain words, a little playful.\",\n    \"always\": [\n        \"Short sentences. One idea per post.\",\n        \"Say the name Nutriva at least once.\",\n        \"Start with what the reader feels or gets, then bring in the bar.\",\n        \"Light wordplay on bite, power and goodness is welcome.\",\n        \"End with a question or a clear call to action (try one, visit us, DM us, comment, tag a friend).\",\n    ],\n        \"never_words\": [\n        \"revolutionary\", \"game changer\", \"game-changer\", \"guilt-free\", \"guilt free\", \"miracle\", \"superfood\",\n        \"cure\", \"detox\", \"skinny\", \"weight loss\", \"fat burning\", \"clinically proven\", \"100% healthy\",\n        \"best in the world\", \"unleash\", \"elevate\", \"delve\", \"synergy\",\n    ],\n    \"never_rules\": [\n        \"No medical, diet or weight-loss claims.\",\n        \"No more than 2 emojis in a post.\",\n        \"No hashtags in the middle of the text, only at the end.\",\n        \"No em dashes.\",\n        \"Do not invent prices, dates, discounts, stall numbers or ingredients that are not in the input.\",\n    ],\n    # Real lines from the brand's Instagram bio, used as few-shot style examples.\n    \"example_posts\": [\n        \"Healthy snacking made delicious\",\n        \"🍫 Nutriva = Power in every Bite\",\n        \"A little bar, a lot of goodness!\",\n        \"A B-fest innovation ✨\",\n    ],\n    \"image_colours\": \"chocolate brown, warm cream and soft gold\",\n    \"limits\": {\n        \"linkedin\": {\"min\": 300, \"max\": 1300, \"hashtags_max\": 3},\n        \"x\": {\"min\": 60, \"max\": 279, \"hashtags_max\": 2},  # \"under 280 characters\"\n        \"instagram\": {\"min\": 120, \"max\": 2200, \"hashtags_min\": 3, \"hashtags_max\": 6},\n        \"emojis_max\": 2,\n        \"judge_min_score\": 4,  # on-brand score out of 5\n    },\n}\n\n# Add the voice card to every incoming item\nreturn [{\"json\": {**item[\"json\"], \"voice\": voice}} for item in _items]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -32
+      ],
+      "id": "84d9bf9a-5584-40bc-95a1-bfbea84df7f1",
+      "name": "Brand Voice Card"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9c43dc9-bee8-4da3-8354-0503c8a344b8",
+              "name": "image_prompt",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "a23ac898-2748-4395-82b4-515e3beaf4f2",
+              "name": "image_url",
+              "value": "=https://image.pollinations.ai/prompt/{{ encodeURIComponent($json.text) }}?width=1080&height=1080&nologo=true",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1600,
+        304
+      ],
+      "id": "cb4e8b26-69cd-480c-96e5-cba18722daa3",
+      "name": "Image"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.image_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        304
+      ],
+      "id": "28ddaa51-47bd-4a9d-8bd8-5729eccbbc1e",
+      "name": "Get image"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f21e2466-be43-4fb4-8a2a-a3361cbc27ce",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1280,
+        48
+      ],
+      "id": "8f85c77b-3c9c-432b-9a20-f80db384caa6",
+      "name": "Final Drafts"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "ahsanburki1819@gmail.com",
+        "subject": "Nutriva drafts for approval.",
+        "message": "=<b>Idea:</b> {{ $('Idea').item.json.idea }}<br><br>\n<img src=\"{{ $('Image').item.json.image_url }}\" width=\"400\"><br><br>\n<b>LinkedIn</b><br>{{ $('Final Drafts').item.json.output.linkedin.replace(/\\n/g, '<br>') }}<br><br>\n<b>X</b> ({{ $('Final Drafts').item.json.output.x.length }} characters)<br>{{ $('Final Drafts').item.json.output.x.replace(/\\n/g, '<br>') }}<br><br>\n<b>Instagram</b><br>{{ $('Final Drafts').item.json.output.instagram.replace(/\\n/g, '<br>') }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1952,
+        304
+      ],
+      "id": "13737cb0-b564-4db9-82b9-5c7b4029fd34",
+      "name": "Send for approval",
+      "webhookId": "f4ce6553-28f0-46ab-9282-ea851f80515f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "F1ZdiBKBaQzF8gQ6",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1d606785-5083-49ac-878d-bf3f58d76c37",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2192,
+        304
+      ],
+      "id": "f07f785c-e0b6-4284-8fad-c6fc50f0dfa4",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "16oEvdJAPJbRivwBDCnQjVp7ifHgM01v2LSdC9CIJqhE",
+          "mode": "list",
+          "cachedResultName": "Nutriva Content Calendar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16oEvdJAPJbRivwBDCnQjVp7ifHgM01v2LSdC9CIJqhE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16oEvdJAPJbRivwBDCnQjVp7ifHgM01v2LSdC9CIJqhE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "post_at": "={{ $now.plus(1, 'day').toFormat('yyyy-MM-dd') }} 10:00",
+            "idea": "={{ $('Idea').item.json.idea }}",
+            "linkedin": "={{ $('Final Drafts').item.json.output.linkedin }}",
+            "x": "={{ $('Final Drafts').item.json.output.x }}",
+            "instagram": "={{ $('Final Drafts').item.json.output.instagram }}",
+            "image_url": "={{ $('Image').item.json.image_url }}",
+            "status": "approved"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "post_at",
+              "displayName": "post_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "idea",
+              "displayName": "idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedin",
+              "displayName": "linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "x",
+              "displayName": "x",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "instagram",
+              "displayName": "instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        192
+      ],
+      "id": "8ddcfa22-2761-4685-b3a2-60fe33caef00",
+      "name": "save to calendar",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JkL3w6JWtusBdf0C",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Drafts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write Drafts",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Increment Retry Count",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Retry Count": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Rebuild Full Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rebuild Full Draft": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Idea": {
+      "main": [
+        [
+          {
+            "node": "Brand Voice Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Drafts": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Image Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Voice Card": {
+      "main": [
+        [
+          {
+            "node": "Write Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Prompt": {
+      "main": [
+        [
+          {
+            "node": "Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image": {
+      "main": [
+        [
+          {
+            "node": "Get image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Drafts": {
+      "main": [
+        [
+          {
+            "node": "Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get image": {
+      "main": [
+        [
+          {
+            "node": "Send for approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send for approval": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "save to calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "bbac0c32-8c27-469c-af6a-e2d537c53c14",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ecddca6e65f17cf0a20a3609013d903e3e8ab7215d7668d7489d35bc09562a5"
+  },
+  "nodeGroups": [],
+  "id": "T9sIwafjPKpFcReF",
+  "tags": []
+}

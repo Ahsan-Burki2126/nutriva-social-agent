@@ -1,0 +1,400 @@
+{
+  "name": "Nutriva Eval",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        144
+      ],
+      "id": "b18a14aa-7451-4941-9054-d5b7e35514eb",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# n8n Code node: \"Brand Voice Card\"  (Language: Python, mode: Run Once for All Items)\n# The brand's voice as data. Edit this node to change the voice without touching the rest of the workflow.\n# Human-readable copy: prompts/voice.md\n\nvoice = {\n    \"brand\": \"Nutriva\",\n    \"handle\": \"@nutriva_bfest2027\",\n    \"what\": \"Protein bars from a student team, launched as a B-Fest 2027 innovation. Healthy snacking made delicious.\",\n    \"taglines\": [\"Power in every Bite\", \"A little bar, a lot of goodness!\", \"Healthy snacking made delicious\"],\n    \"audience\": (\n        \"University students, young professionals and gym-goers in Pakistan who want a tasty, filling snack \"\n        \"between classes, work, workouts and long commutes.\"\n    ),\n    \"sounds_like\": \"A cheerful friend who knows good food. Warm, upbeat, plain words, a little playful.\",\n    \"always\": [\n        \"Short sentences. One idea per post.\",\n        \"Say the name Nutriva at least once.\",\n        \"Start with what the reader feels or gets, then bring in the bar.\",\n        \"Light wordplay on bite, power and goodness is welcome.\",\n        \"End with a question or a clear call to action (try one, visit us, DM us, comment, tag a friend).\",\n    ],\n        \"never_words\": [\n        \"revolutionary\", \"game changer\", \"game-changer\", \"guilt-free\", \"guilt free\", \"miracle\", \"superfood\",\n        \"cure\", \"detox\", \"skinny\", \"weight loss\", \"fat burning\", \"clinically proven\", \"100% healthy\",\n        \"best in the world\", \"unleash\", \"elevate\", \"delve\", \"synergy\",\n    ],\n    \"never_rules\": [\n        \"No medical, diet or weight-loss claims.\",\n        \"No more than 2 emojis in a post.\",\n        \"No hashtags in the middle of the text, only at the end.\",\n        \"No em dashes.\",\n        \"Do not invent prices, dates, discounts, stall numbers or ingredients that are not in the input.\",\n    ],\n    # Real lines from the brand's Instagram bio, used as few-shot style examples.\n    \"example_posts\": [\n        \"Healthy snacking made delicious\",\n        \"🍫 Nutriva = Power in every Bite\",\n        \"A little bar, a lot of goodness!\",\n        \"A B-fest innovation ✨\",\n    ],\n    \"image_colours\": \"chocolate brown, warm cream and soft gold\",\n    \"limits\": {\n        \"linkedin\": {\"min\": 300, \"max\": 1300, \"hashtags_max\": 3},\n        \"x\": {\"min\": 60, \"max\": 279, \"hashtags_max\": 2},  # \"under 280 characters\"\n        \"instagram\": {\"min\": 120, \"max\": 2200, \"hashtags_min\": 3, \"hashtags_max\": 6},\n        \"emojis_max\": 2,\n        \"judge_min_score\": 4,  # on-brand score out of 5\n    },\n}\n\n# Add the voice card to every incoming item\nreturn [{\"json\": {**item[\"json\"], \"voice\": voice}} for item in _items]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        144
+      ],
+      "id": "af15690c-c0a1-413e-9395-f7a6c0e84d18",
+      "name": "Brand Voice Card"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "ideas = [\n    \"Nutriva protein bars are now at B-Fest 2027. Come try one.\",\n    \"A Nutriva bar is the perfect snack between back-to-back classes.\",\n    \"Exam week is here. Keep a Nutriva bar in your bag for long study nights.\",\n    \"Gym-goers: grab a Nutriva bar after your workout.\",\n    \"Long commute home? A Nutriva bar keeps you going.\",\n    \"Meet the student team behind Nutriva.\",\n    \"Tag a friend who always forgets to bring a snack.\",\n    \"Nutriva bars fit in any pocket, perfect for busy office days.\",\n    \"Thank you to everyone who visited our B-Fest 2027 stall.\",\n    \"DM us to ask about Nutriva bars for your society event.\",\n]\nreturn [{\"json\": {\"idea\": i}} for i in ideas]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        144
+      ],
+      "id": "ae79112e-283b-48cc-a462-ff2f6d1380c4",
+      "name": "Ideas"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"linkedin\": {\n      \"type\": \"string\",\n      \"description\": \"A professional LinkedIn post, a few short paragraphs\"\n    },\n    \"x\": {\n      \"type\": \"string\",\n      \"description\": \"A post for X, under 280 characters\"\n    },\n    \"instagram\": {\n      \"type\": \"string\",\n      \"description\": \"An Instagram caption including hashtags\"\n    }\n  },\n  \"required\": [\"linkedin\", \"x\", \"instagram\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        368
+      ],
+      "id": "55c01fcb-9487-421a-81bf-b6349c23245b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        352
+      ],
+      "id": "e9c587ca-ab91-4fd6-b421-535910c8479a",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1zRRP4Jq0Eyf6MxB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the social media writer for {{ $json.voice.brand }} ({{ $json.voice.handle }}).\nAbout: {{ $json.voice.what }}\nAudience: {{ $json.voice.audience }}\nSounds like: {{ $json.voice.sounds_like }}\n\nAlways:\n{{ $json.voice.always.join('\\n') }}\n\nNever:\n{{ $json.voice.never_rules.join('\\n') }}\nNever use these words: {{ $json.voice.never_words.join(', ') }}\n\nStyle examples (real lines from the brand):\n{{ $json.voice.example_posts.join('\\n') }}\nTaglines you may use: {{ $json.voice.taglines.join(' | ') }}\n\nIdea: {{ $json.idea }}\n\nWrite three posts about this idea:\n- LinkedIn: {{ $json.voice.limits.linkedin.min }}-{{ $json.voice.limits.linkedin.max }} characters, at most {{ $json.voice.limits.linkedin.hashtags_max }} hashtags.\n- X: {{ $json.voice.limits.x.min }}-{{ $json.voice.limits.x.max }} characters, strictly under 280, at most {{ $json.voice.limits.x.hashtags_max }} hashtags.\n- Instagram: {{ $json.voice.limits.instagram.min }}-{{ $json.voice.limits.instagram.max }} characters, {{ $json.voice.limits.instagram.hashtags_min }}-{{ $json.voice.limits.instagram.hashtags_max }} hashtags.\nHashtags go only at the very end. The last sentence before the hashtags must be a question or a clear call to action.\n\nReturn each post as a separate field as instructed by the output schema.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {
+          "batchSize": 1,
+          "delayBetweenBatches": 7000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        96,
+        144
+      ],
+      "id": "11d83bfd-bedd-4de4-82b4-5c37c1e8fab7",
+      "name": "Write Drafts1",
+      "retryOnFail": true,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "64f38fe5-e80e-48d1-81f3-952849063391",
+              "name": "idea",
+              "value": "={{ $('Brand Voice Card').item.json.idea }}",
+              "type": "string"
+            },
+            {
+              "id": "f05ff777-fb18-4a80-8bf1-daa88d71617a",
+              "name": "voice",
+              "value": "={{ $('Brand Voice Card').item.json.voice }}",
+              "type": "object"
+            },
+            {
+              "id": "4d6af93c-3502-4a89-8e63-af5260a09647",
+              "name": "linkedin",
+              "value": "={{ $json.output.linkedin }}",
+              "type": "string"
+            },
+            {
+              "id": "ae951216-adb3-4276-a41d-049e02148efc",
+              "name": "x",
+              "value": "={{ $json.output.x }}",
+              "type": "string"
+            },
+            {
+              "id": "fdc98c04-2ebc-4eab-85d3-4b4b6c9e3a7a",
+              "name": "instagram",
+              "value": "={{ $json.output.instagram }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        464,
+        144
+      ],
+      "id": "676b0406-1a44-4a24-bbb7-ae0e25c2c6a2",
+      "name": "Drafts"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a strict brand reviewer for {{ $json.voice.brand }}.\nSounds like: {{ $json.voice.sounds_like }}\nAudience: {{ $json.voice.audience }}\nRules: {{ $json.voice.always.join(' ') }} {{ $json.voice.never_rules.join(' ') }}\nApproved brand taglines (using them is on brand, not a diet claim): {{ $json.voice.taglines.join(' | ') }}\nHashtags at the end of a post are allowed.\n\nScore how on-brand each post is, from 1 (off-brand) to 5 (perfectly on-brand).\nJudge tone and rules only, not length.\n\nLinkedIn: {{ $json.linkedin }}\nX: {{ $json.x }}\nInstagram: {{ $json.instagram }}\n\nReturn only the three whole-number scores, like: {\"linkedin_score\": 4, \"x_score\": 5, \"instagram_score\": 3}",
+        "hasOutputParser": true,
+        "batching": {
+          "batchSize": 1,
+          "delayBetweenBatches": 7000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        720,
+        224
+      ],
+      "id": "d125c2aa-c150-4ca0-93a6-334ada99c080",
+      "name": "Judge",
+      "retryOnFail": true,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        560
+      ],
+      "id": "1429408a-298f-47b9-bfd3-f9454c4f8e13",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1zRRP4Jq0Eyf6MxB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"linkedin_score\": 4,\n  \"x_score\": 5,\n  \"instagram_score\": 3\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        512
+      ],
+      "id": "745988bd-8b2a-45bc-96a1-290ea58722bc",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1104,
+        80
+      ],
+      "id": "b14875dd-5cca-4db2-bb42-ab9b06817567",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Brand checklist: 5 checks per post. No imports (the n8n Python runner blocks them).\n\nCTA_WORDS = [\"try\", \"visit\", \"dm\", \"comment\", \"tag\", \"grab\", \"come\", \"share\",\n             \"follow\", \"order\", \"stop by\", \"find us\", \"get yours\"]\n\ndef clean(s):\n    # lower case, keep letters/numbers/%, everything else becomes a space; pad so we can match whole words\n    s = \"\".join(c if c.isalnum() or c == \"%\" else \" \" for c in s.lower())\n    return \" \" + \" \".join(s.split()) + \" \"\n\ndef has_word(text, word):\n    return clean(word) in clean(text)\n\ndef count_emojis(text):\n    return sum(1 for c in text if 0x1F300 <= ord(c) <= 0x1FAFF or 0x2600 <= ord(c) <= 0x27BF)\n\nrows = []\nfor item in _items:\n    d = item[\"json\"]\n    v = d[\"voice\"]\n    scores = d[\"output\"]  # from the Judge\n    for p in [\"linkedin\", \"x\", \"instagram\"]:\n        text = d[p]\n        lim = v[\"limits\"][p]\n\n        # split off the hashtags at the end\n        words = text.split()\n        tags = []\n        while words and words[-1].startswith(\"#\"):\n            tags.insert(0, words.pop())\n        body = \" \".join(words)\n\n        # 1. Length fits the platform\n        length_ok = lim[\"min\"] <= len(text) <= lim[\"max\"]\n        # 2. No word from the Never list (whole words, so \"secure\" doesn't count as \"cure\")\n        never_ok = not any(has_word(text, w) for w in v[\"never_words\"])\n        # 3. Rules: max 2 emojis, no em dash, no hashtags in the middle, hashtag count in range\n        rules_ok = (\n            count_emojis(text) <= v[\"limits\"][\"emojis_max\"]\n            and \"\\u2014\" not in text\n            and \"#\" not in body\n            and lim.get(\"hashtags_min\", 0) <= len(tags) <= lim[\"hashtags_max\"]\n        )\n        # 4. Ends with a question or a call to action (last sentence before the hashtags)\n        s = body.rstrip(\" .!\")\n        cut = max(s.rfind(\". \"), s.rfind(\"! \"), s.rfind(\"? \"))\n        last = s[cut + 1:]\n        cta_ok = body.rstrip().endswith(\"?\") or any(has_word(last, w) for w in CTA_WORDS)\n        # 5. On brand: judge score of 4 or more\n        score = int(scores[p + \"_score\"])\n        brand_ok = score >= v[\"limits\"][\"judge_min_score\"]\n\n        rows.append({\"json\": {\n            \"idea\": d[\"idea\"], \"platform\": p, \"chars\": len(text), \"hashtags\": len(tags),\n            \"length_ok\": length_ok, \"never_words_ok\": never_ok, \"rules_ok\": rules_ok,\n            \"cta_ok\": cta_ok, \"brand_score\": score, \"brand_ok\": brand_ok,\n            \"pass\": length_ok and never_ok and rules_ok and cta_ok and brand_ok,\n            \"text\": text,\n        }})\nreturn rows"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        64
+      ],
+      "id": "59626fa1-99af-4cf4-83a4-5dba9881b003",
+      "name": "Check Drafts"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "rows = [i[\"json\"] for i in _items]\nn = len(rows)\n\ndef count(key):\n    return sum(1 for r in rows if r[key])\n\npassed = count(\"pass\")\nreturn [{\"json\": {\n    \"drafts\": n,\n    \"length_ok\": count(\"length_ok\"),\n    \"never_words_ok\": count(\"never_words_ok\"),\n    \"rules_ok\": count(\"rules_ok\"),\n    \"cta_ok\": count(\"cta_ok\"),\n    \"brand_ok\": count(\"brand_ok\"),\n    \"all_passed\": passed,\n    \"pass_rate\": f\"{passed}/{n} ({round(100 * passed / n)}%)\",\n}}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        64
+      ],
+      "id": "c5ccc978-f544-45c5-844f-363c8b768472",
+      "name": "Summary"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ideas": {
+      "main": [
+        [
+          {
+            "node": "Brand Voice Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write Drafts1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Drafts1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Voice Card": {
+      "main": [
+        [
+          {
+            "node": "Write Drafts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Drafts1": {
+      "main": [
+        [
+          {
+            "node": "Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drafts": {
+      "main": [
+        [
+          {
+            "node": "Judge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Judge",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Judge",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Check Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Drafts": {
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "d8ccbacc-bb91-46d4-b41a-d227e9335cce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ecddca6e65f17cf0a20a3609013d903e3e8ab7215d7668d7489d35bc09562a5"
+  },
+  "nodeGroups": [],
+  "id": "6563ku43jl27MrYv",
+  "tags": []
+}
