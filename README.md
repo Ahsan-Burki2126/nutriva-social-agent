@@ -5,7 +5,7 @@ makes one matching image, and emails it to a human for approval. Only approved p
 are saved to a content calendar (Google Sheet). Nothing is saved before a yes.
 
 **Brand:** Nutriva (@nutriva_bfest2027), protein bars from a student team, launched at B-Fest 2027.
-**Demo video (2 min):** [paste YouTube unlisted / Google Drive link]
+**Demo video (2 min):** https://www.loom.com/share/8c9484ec3cf84ab2b8fe954d951e1566
 
 ## How it works
 
