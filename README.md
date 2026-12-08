@@ -148,6 +148,10 @@ slightly harsher than what the main workflow sends. Ten ideas is a small sample.
 - **Python Code nodes without imports:** the n8n 2.x Python runner blocks standard library
   imports by default, so the checker uses plain string methods.
 - **No secrets:** all keys live in n8n credentials. Exported workflows contain only credential names.
+- **AI use:** the Python code in the eval's **Check Drafts** node was written by an AI coding
+  assistant. The logic is mine: which checks to run, and the rules it checks against (length limits,
+  banned words, emoji and hashtag rules, call to action, and a judge score of 4/5 to pass) come from
+  my brand voice card and the project checklist. I tested the code on the 10-idea eval run.
 
 ## Repo
 
