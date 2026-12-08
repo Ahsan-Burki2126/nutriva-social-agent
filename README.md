@@ -9,17 +9,42 @@ are saved to a content calendar (Google Sheet). Nothing is saved before a yes.
 
 ## How it works
 
-Main workflow (`workflows/nutriva-social-agent.json`):
+### Main workflow (`workflows/nutriva-social-agent.json`)
 
-Idea → Brand Voice Card → Write Drafts (Gemini + structured output) → X length check
-(retry up to 3 times if 280+ characters) → Final Drafts → Image Prompt (Gemini) → Image
-(Pollinations URL) → Get image → Send for approval (Gmail, Approve / Disapprove buttons)
-→ Approved? → yes: save to calendar (Google Sheets) / no: nothing is saved.
+```mermaid
+flowchart TD
+    A["Idea"] --> B["Brand Voice Card<br/>Python"]
+    B --> C["Write Drafts<br/>Gemini + structured output"]
+    C --> D{"X post 280+ characters?"}
+    D -- yes --> E["Increment Retry Count"]
+    E --> F{"3 retries done?"}
+    F -- yes --> G["Stop and Error"]
+    F -- no --> H["Shorten X post<br/>Gemini"]
+    H --> I["Rebuild Full Draft"]
+    I --> D
+    D -- no --> J["Final Drafts"]
+    J --> K["Image Prompt<br/>Gemini"]
+    K --> L["Image URL<br/>Pollinations, 1080x1080"]
+    L --> M["Get image"]
+    M --> N["Send for approval<br/>Gmail: Approve / Disapprove"]
+    N --> O{"Approved?"}
+    O -- yes --> P[("Save to calendar<br/>Google Sheets")]
+    O -- no --> Q["Nothing is saved"]
+```
 
-Eval workflow (`workflows/nutriva-eval.json`):
+### Eval workflow (`workflows/nutriva-eval.json`)
 
-10 ideas → Brand Voice Card → Write Drafts → Drafts → Judge (Gemini) → Merge →
-Check Drafts (brand checklist) → Summary (pass rate).
+```mermaid
+flowchart TD
+    A["Ideas<br/>10 ideas"] --> B["Brand Voice Card"]
+    B --> C["Write Drafts<br/>Gemini, 30 posts"]
+    C --> D["Drafts"]
+    D --> E["Judge<br/>Gemini tone score 1-5"]
+    D --> F["Merge<br/>by position"]
+    E --> F
+    F --> G["Check Drafts<br/>5 checks per post"]
+    G --> H["Summary<br/>pass rate"]
+```
 
 ## How to run it (fresh machine)
 
