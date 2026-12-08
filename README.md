@@ -121,6 +121,30 @@ natural call to action and the model added details that weren't in the idea.
 be biased. The eval checks first-try drafts (before the X retry), so these numbers are
 slightly harsher than what the main workflow sends. Ten ideas is a small sample.
 
+## Cost per run
+
+Measured from one full run of the main workflow (2 Gemini calls), using the token counts n8n shows:
+
+| Gemini call       | Input tokens | Output tokens |
+| ----------------- | ------------ | ------------- |
+| Write Drafts      | 896          | 231           |
+| Image Prompt      | 282          | 74            |
+| **Total per run** | **1,178**    | **305**       |
+
+Gemini 2.5 Flash paid-tier price: $0.30 per 1M input tokens, $2.50 per 1M output tokens.
+
+|                   | Calculation        | Cost                                      |
+| ----------------- | ------------------ | ----------------------------------------- |
+| Input             | 1,178 × $0.30 / 1M | $0.00035                                  |
+| Output            | 305 × $2.50 / 1M   | $0.00076                                  |
+| **Total per run** |                    | **$0.0011** (about $1.12 per 1,000 ideas) |
+
+- **Eval run** (20 Gemini calls, about 10× one run): roughly **$0.01**.
+- **Real cost for this project: $0**, because it uses the Gemini free tier. Pollinations, Gmail and
+  Google Sheets are free.
+- These are estimates: token counts change a little every run, and Gemini 2.5 Flash can also use
+  "thinking" tokens that are billed as output.
+
 ## Decisions
 
 - **n8n, not Python code:** extends my Assignment 3 workflow, and the flow is easy to see and demo.
